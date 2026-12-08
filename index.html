@@ -69,6 +69,21 @@ gunPart(new THREE.CylinderGeometry(.065,.065,.12,12),gunAccent,[.34,-.245,-.78],
 gunPart(new THREE.BoxGeometry(.11,.055,.19),gunGlow,[.34,-.185,-.72]);
 gunPart(new THREE.BoxGeometry(.09,.055,.12),gunAccent,[.34,-.19,-.39]);
 let weaponRecoil=0;
+const sleeveMat=new THREE.MeshStandardMaterial({color:0x28394a,roughness:.86});
+const gloveMat=new THREE.MeshStandardMaterial({color:0x98704e,roughness:.92});
+const gloveDark=new THREE.MeshStandardMaterial({color:0x242a31,roughness:.8});
+const armRig=new THREE.Group();weaponView.add(armRig);
+const armPart=(geo,mat,pos,rot)=>{const o=new THREE.Mesh(geo,mat);o.position.set(...pos);if(rot)o.rotation.set(...rot);o.castShadow=true;armRig.add(o);return o};
+for(const side of [-1,1]){
+ const x=side===-1?-.02:.57;
+ const forearm=armPart(new THREE.CapsuleGeometry(.105,.42,5,9),sleeveMat,[x,-.49,-.29],[0,0,side*.18]);
+ armPart(new THREE.CylinderGeometry(.115,.105,.13,10),gloveDark,[x,-.29,-.31],[0,0,side*.18]);
+ armPart(new THREE.SphereGeometry(.115,10,8),gloveMat,[x,-.19,-.37],[0,0,0]).scale.set(1,.78,1.25);
+ for(let finger=0;finger<4;finger++)armPart(new THREE.CapsuleGeometry(.025,.105,3,6),gloveMat,[x+(finger-1.5)*.045,-.22,-.45],[.15,0,(finger-1.5)*.08]);
+ armPart(new THREE.CapsuleGeometry(.027,.09,3,6),gloveMat,[x+side*.1,-.17,-.39],[0,0,-side*.75]);
+}
+let reloadAnim=0,weaponBob=0;
+
 const box=(w,h,d,mat,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const train=new THREE.Group();scene.add(train);
 // Вагон-база: внутренняя сетка 1x1, открытая центральная часть.
@@ -184,7 +199,7 @@ function closeChest(){$('chest-panel').style.display='none';if(started&&!paused)
 function interact(){const station=findNearbyStation();if(station){openStation(station);return}const chest=findNearbyChest();if(chest){openChest();return}let best=null,d=3.5;for(const o of resources){let n=o.position.distanceTo(player.pos);if(n<d){d=n;best=o}}if(best){scene.remove(best);resources=resources.filter(x=>x!==best);materials+=2;refresh();saveGame();toast('Кристалл собран · +2 материала');return}if(player.pos.z<-12&&Math.abs(player.pos.x)<8){if(enemies.length){toast('Сначала зачисти платформу от тварей');return}sector++;coins+=10;player.pos.set(0,0,5);spawnEnemies();refresh();saveGame();toast('Поезд отправился к следующему сектору · +10 монет');return}toast('Поищи кристаллы или подойди к верстаку/печи')}
 function attack(){if(attackCd>0)return;attackCd=.55;let target=null,d=3.2;for(let e of enemies){let n=e.mesh.position.distanceTo(player.pos);if(n<d){d=n;target=e}}if(target){target.hp-=30+Math.floor(sector/3)*3;if(target.hp<=0){scene.remove(target.mesh);enemies=enemies.filter(x=>x!==target);coins+=5+Math.floor(sector/2);toast('Тварь повержена · награда получена')}else toast('Попадание!');refresh();saveGame()}else toast('Мимо')}
 function shoot(){if(attackCd>0)return;if(ammo<1){toast('Нет патронов · нажми R для перезарядки');return}attackCd=.32;ammo--;weaponRecoil=Math.min(.18,weaponRecoil+.12);const direction=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);let target=null,best=22;for(const e of enemies){const to=e.mesh.position.clone().add(new THREE.Vector3(0,1,0)).sub(camera.position);const dist=to.length();if(dist<best&&direction.dot(to.normalize())>.975){best=dist;target=e}}if(target){target.hp-=weaponDamage;if(target.hp<=0){scene.remove(target.mesh);enemies=enemies.filter(x=>x!==target);coins+=7+Math.floor(sector/2);toast('Враг уничтожен · награда получена')}else toast('Попадание · '+Math.ceil(target.hp)+' здоровья осталось')}else toast('Выстрел мимо');refresh();saveGame()}
-function reloadWeapon(){const need=maxAmmo-ammo;if(need<=0)return toast('Магазин полный');const load=Math.min(need,Math.max(0,Math.floor(coins)));if(load<=0)return toast('Нужны монеты для боеприпасов');coins-=load;ammo+=load;toast('Заряжено патронов: '+load);refresh();saveGame()}
+function reloadWeapon(){reloadAnim=.72;const need=maxAmmo-ammo;if(need<=0)return toast('Магазин полный');const load=Math.min(need,Math.max(0,Math.floor(coins)));if(load<=0)return toast('Нужны монеты для боеприпасов');coins-=load;ammo+=load;toast('Заряжено патронов: '+load);refresh();saveGame()}
 $('start').onclick=()=>{started=true;$('menu').style.display='none';spawnEnemies();renderer.domElement.requestPointerLock?.();toast('База готова. Обустрой вагон!');refresh()};
 renderer.domElement.addEventListener('click',()=>{if(started&&!paused&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();else if(buildMode)place();else if(keys.ShiftLeft)shoot();else attack()});
 renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();remove()});
@@ -201,7 +216,7 @@ $('show-settings').onclick=()=>{$('settings-panel').style.display=$('settings-pa
 $('sensitivity').oninput=e=>{mouseSensitivity=Number(e.target.value)};$('sensitivity').onchange=saveGame;
 $('fov').oninput=e=>{fieldOfView=Number(e.target.value);camera.fov=fieldOfView;camera.updateProjectionMatrix()};$('fov').onchange=saveGame;
 window.addEventListener('beforeunload',saveGame);
-let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;weaponRecoil=Math.max(0,weaponRecoil-dt*.8);weaponView.position.z=weaponRecoil;weaponView.rotation.x=-weaponRecoil*.8;
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;weaponRecoil=Math.max(0,weaponRecoil-dt*.8);weaponView.position.z=weaponRecoil;weaponView.rotation.x=-weaponRecoil*.8;reloadAnim=Math.max(0,reloadAnim-dt);const reloadPhase=reloadAnim>0?1-reloadAnim/.72:0;const reloadSwing=reloadAnim>0?Math.sin(reloadPhase*Math.PI)*.42:0;const moving=started&&!paused&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD);weaponBob+=(moving?dt*10:dt*3);armRig.position.y=(moving?Math.sin(weaponBob)*.012:0)-reloadSwing*.16;armRig.rotation.x=reloadSwing;armRig.rotation.z=(moving?Math.sin(weaponBob*.5)*.012:0)+reloadSwing*.22;
 if(started&&!paused&&$('station-panel').style.display!=='block'&&$('chest-panel').style.display!=='block'&&$('inventory').style.display!=='block'){attackCd=Math.max(0,attackCd-dt);food=Math.max(0,food-dt*.12);if(food<=0)hp=Math.max(0,hp-dt*1.5);
 const previousPosition=player.pos.clone();let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);let forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw)),move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()){move.normalize();player.pos.addScaledVector(move,(keys.ShiftLeft?7:4.2)*dt)}
 for(const obj of placed.values()){if(obj.userData.buildType===5)continue;if(Math.abs(player.pos.x-obj.position.x)<.58&&Math.abs(player.pos.z-obj.position.z)<.58){player.pos.x=previousPosition.x;player.pos.z=previousPosition.z;break}}
