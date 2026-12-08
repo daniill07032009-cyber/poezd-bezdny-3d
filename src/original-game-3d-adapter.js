@@ -50,13 +50,13 @@ export class OriginalGame3DView{
  }
  sync(G,{playerId=G?.ci||0,remotePlayers=[]}={}){
   if(!G)return;this.originX=G.x;this.originY=G.y;
-  this.originX=G.x;this.originY=G.y;
   // Render the current original entities as 3D meshes without changing their gameplay data.
   const live=new Set();
-  for(const e of [...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})]){live.add(e.id);this.syncEntity(e)}
+  const objects=[...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})];
+  objects.forEach((e,index)=>{if(e.id==null)e.id='fallback-'+e.t+'-'+index;live.add(e.id);this.syncEntity(e)});
   for(const [id,obj] of this.entityMeshes){if(!live.has(id)){this.world.remove(obj);this.entityMeshes.delete(id)}}
   // First-person view: the original player sprite is represented by the camera.
-  this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,-12);
+  this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,12);
   this.renderer.render(this.scene,this.camera);
  }
  resize(w,h){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h)}
