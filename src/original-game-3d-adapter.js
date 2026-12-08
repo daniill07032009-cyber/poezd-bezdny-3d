@@ -31,7 +31,8 @@ export class OriginalGame3DView{
   this.camera=new THREE.PerspectiveCamera(65,width/height,.1,250);this.camera.position.set(0,2,10);
   this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));this.renderer.setSize(width,height);this.renderer.shadowMap.enabled=true;container.appendChild(this.renderer.domElement);
   this.scene.add(new THREE.HemisphereLight(0xc9d7ff,0x34263d,1.8));const sun=new THREE.DirectionalLight(0xffdfbd,2.2);sun.position.set(-15,24,16);sun.castShadow=true;this.scene.add(sun);
-  this.world=new THREE.Group();this.scene.add(this.world);this.floor=mat(0x3d5943);this.entityMeshes=new Map();this.remoteMeshes=new Map();this.playerModel=null;this.clock=new THREE.Clock();\n  block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
+  this.world=new THREE.Group();this.scene.add(this.world);this.floor=mat(0x3d5943);this.entityMeshes=new Map();this.remoteMeshes=new Map();this.playerModel=null;this.clock=new THREE.Clock();
+  block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
  }
  makeEntity(e){
   if(e.t==='mon'||e.t==='chick')return monsterModel(e.k||e.t);
@@ -49,15 +50,13 @@ export class OriginalGame3DView{
  }
  sync(G,{playerId=G?.ci||0,remotePlayers=[]}={}){
   if(!G)return;this.originX=G.x;this.originY=G.y;
-  // Platform plane is a visual projection of the original scrolling 2D world.
-  this.world.clear();this.entityMeshes.clear();
-  block(this.world,90,.35,28,this.floor,0,-.2,0);
-  for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
-  for(const e of [...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})])this.syncEntity(e);
-  if(!this.playerModel){this.playerModel=createCharacter(playerId);this.scene.add(this.playerModel)}
-  this.playerModel.position.set(0,0,0);this.playerModel.rotation.y=0;animateCharacter(this.playerModel,this.clock.elapsedTime,G.mv?1:0);
-  // Third-person orbit preview camera; gameplay input and collision stay in original code.
-  this.camera.position.set(0,4.2,10);this.camera.lookAt(0,1,0);
+  this.originX=G.x;this.originY=G.y;
+  // Render the current original entities as 3D meshes without changing their gameplay data.
+  const live=new Set();
+  for(const e of [...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})]){live.add(e.id);this.syncEntity(e)}
+  for(const [id,obj] of this.entityMeshes){if(!live.has(id)){this.world.remove(obj);this.entityMeshes.delete(id)}}
+  // First-person view: the original player sprite is represented by the camera.
+  this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,-12);
   this.renderer.render(this.scene,this.camera);
  }
  resize(w,h){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h)}
