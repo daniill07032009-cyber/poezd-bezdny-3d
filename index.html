@@ -86,6 +86,25 @@ let reloadAnim=0,weaponBob=0;
 
 const box=(w,h,d,mat,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const train=new THREE.Group();scene.add(train);
+/* Ручной пульт запуска двигателя — декоративно-интерактивный, без смены логики секторов */
+const enginePanelMat=new THREE.MeshStandardMaterial({color:0x202b34,metalness:.78,roughness:.38});
+const engineLampOff=new THREE.MeshStandardMaterial({color:0x4b2424,emissive:0x230707,emissiveIntensity:.25});
+const engineLampOn=new THREE.MeshStandardMaterial({color:0x55dfaa,emissive:0x1aa879,emissiveIntensity:1.6});
+const engineControl=new THREE.Group();train.add(engineControl);engineControl.position.set(-4.75,0,6.4);
+box(.95,1.05,.62,enginePanelMat,0,1.18,0,engineControl);
+box(.7,.12,.68,mats.trim,0,1.72,.01,engineControl);
+const engineIndicator=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),engineLampOff);engineIndicator.position.set(0,1.58,.36);engineControl.add(engineIndicator);
+const engineLeverPivot=new THREE.Group();engineLeverPivot.position.set(0,1.25,.34);engineControl.add(engineLeverPivot);
+const engineLever=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.58,12),exteriorLight);engineLever.position.y=.25;engineLever.rotation.x=-.22;engineLeverPivot.add(engineLever);
+const engineGrip=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),doorGlowMat);engineGrip.position.set(0,.54,0);engineLeverPivot.add(engineGrip);
+let trainEngineRunning=false;
+function toggleTrainEngine(){
+ trainEngineRunning=!trainEngineRunning;
+ engineIndicator.material=trainEngineRunning?engineLampOn:engineLampOff;
+ engineLeverPivot.rotation.x=trainEngineRunning?-.62:.18;
+ toast(trainEngineRunning?'Двигатель запущен':'Двигатель остановлен');
+}
+
 // Вагон-база: внутренняя сетка 1x1, открытая центральная часть.
 for(let x=-5.5;x<=5.5;x+=1)for(let z=-9.5;z<=9.5;z+=1)box(.96,.5,.96,mats.floor,x,-.28,z,train);
 for(let x of [-6,6]){box(.35,5,20,mats.wall,x,2.2,0,train);box(.5,.25,20,mats.trim,x,4.75,0,train)}
@@ -346,7 +365,7 @@ function findNearbyChest(){let best=null,d=3.6;for(const [key,obj] of placed){if
 function refreshChest(){const content=$('chest-content'),actions=$('chest-actions');if(!content||!actions)return;content.textContent='В хранилище: '+storedMaterials+' материалов, '+storedParts+' деталей, '+storedIngots+' слитков.';actions.innerHTML='';const rows=[{name:'Материалы',player:()=>materials,stored:()=>storedMaterials,deposit:n=>{materials-=n;storedMaterials+=n},withdraw:n=>{storedMaterials-=n;materials+=n}},{name:'Детали',player:()=>craftedParts,stored:()=>storedParts,deposit:n=>{craftedParts-=n;storedParts+=n},withdraw:n=>{storedParts-=n;craftedParts+=n}},{name:'Слитки',player:()=>ingots,stored:()=>storedIngots,deposit:n=>{ingots-=n;storedIngots+=n},withdraw:n=>{storedIngots-=n;ingots+=n}}];for(const row of rows){const line=document.createElement('div');line.className='chest-row';const label=document.createElement('div');label.textContent=row.name+': '+row.player()+' / '+row.stored();line.appendChild(label);for(const [text,kind] of [['Положить 1','deposit'],['Забрать 1','withdraw']]){const btn=document.createElement('button');btn.textContent=text;btn.disabled=kind==='deposit'?row.player()<1:row.stored()<1;btn.onclick=()=>{if(kind==='deposit')row.deposit(1);else row.withdraw(1);refresh();refreshChest();saveGame()};line.appendChild(btn)}actions.appendChild(line)}}
 function openChest(){ $('chest-panel').style.display='block';document.exitPointerLock?.();refreshChest()}
 function closeChest(){$('chest-panel').style.display='none';if(started&&!paused)renderer.domElement.requestPointerLock?.()}
-function interact(){if(player.pos.distanceTo(new THREE.Vector3(0,0,-8.9))<3.4){toggleTrainDoors();return}const station=findNearbyStation();if(station){openStation(station);return}const chest=findNearbyChest();if(chest){openChest();return}let best=null,d=3.5;for(const o of resources){let n=o.position.distanceTo(player.pos);if(n<d){d=n;best=o}}if(best){scene.remove(best);resources=resources.filter(x=>x!==best);materials+=2;refresh();saveGame();toast('Кристалл собран · +2 материала');return}if(player.pos.z<-12&&Math.abs(player.pos.x)<8){if(enemies.length){toast('Сначала зачисти платформу от тварей');return}sector++;coins+=10;player.pos.set(0,0,5);spawnEnemies();refresh();saveGame();toast('Поезд отправился к следующему сектору · +10 монет');return}toast('Поищи кристаллы или подойди к верстаку/печи')}
+function interact(){if(player.pos.distanceTo(new THREE.Vector3(-4.75,0,6.4))<2.25){toggleTrainEngine();return}if(player.pos.distanceTo(new THREE.Vector3(0,0,-8.9))<3.4){toggleTrainDoors();return}const station=findNearbyStation();if(station){openStation(station);return}const chest=findNearbyChest();if(chest){openChest();return}let best=null,d=3.5;for(const o of resources){let n=o.position.distanceTo(player.pos);if(n<d){d=n;best=o}}if(best){scene.remove(best);resources=resources.filter(x=>x!==best);materials+=2;refresh();saveGame();toast('Кристалл собран · +2 материала');return}if(player.pos.z<-12&&Math.abs(player.pos.x)<8){if(enemies.length){toast('Сначала зачисти платформу от тварей');return}sector++;coins+=10;player.pos.set(0,0,5);spawnEnemies();refresh();saveGame();toast('Поезд отправился к следующему сектору · +10 монет');return}toast('Поищи кристаллы или подойди к верстаку/печи')}
 function attack(){if(attackCd>0)return;attackCd=.55;let target=null,d=3.2;for(let e of enemies){let n=e.mesh.position.distanceTo(player.pos);if(n<d){d=n;target=e}}if(target){target.hp-=30+Math.floor(sector/3)*3;if(target.hp<=0){scene.remove(target.mesh);enemies=enemies.filter(x=>x!==target);coins+=5+Math.floor(sector/2);toast('Тварь повержена · награда получена')}else toast('Попадание!');refresh();saveGame()}else toast('Мимо')}
 function shoot(){if(attackCd>0)return;if(ammo<1){toast('Нет патронов · нажми R для перезарядки');return}attackCd=.32;ammo--;weaponRecoil=Math.min(.18,weaponRecoil+.12);const direction=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);let target=null,best=22;for(const e of enemies){const to=e.mesh.position.clone().add(new THREE.Vector3(0,1,0)).sub(camera.position);const dist=to.length();if(dist<best&&direction.dot(to.normalize())>.975){best=dist;target=e}}if(target){target.hp-=weaponDamage;if(target.hp<=0){scene.remove(target.mesh);enemies=enemies.filter(x=>x!==target);coins+=7+Math.floor(sector/2);toast('Враг уничтожен · награда получена')}else toast('Попадание · '+Math.ceil(target.hp)+' здоровья осталось')}else toast('Выстрел мимо');refresh();saveGame()}
 function reloadWeapon(){reloadAnim=.72;const need=maxAmmo-ammo;if(need<=0)return toast('Магазин полный');const load=Math.min(need,Math.max(0,Math.floor(coins)));if(load<=0)return toast('Нужны монеты для боеприпасов');coins-=load;ammo+=load;toast('Заряжено патронов: '+load);refresh();saveGame()}
