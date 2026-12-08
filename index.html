@@ -192,6 +192,18 @@ for(const x of [-5.78,5.78])for(let z=-29;z<=-11;z+=2)box(.08,1.1,1.7,mats.trim,
 for(const x of [-6,6])for(const z of [-27,-23,-19,-15,-11]){box(.1,1.5,1.8,mats.glass,x*.99,2.8,z,train);box(.2,.12,2,mats.trim,x*.98,2,z,train)}
 for(let x=-5.5;x<=5.5;x+=1)for(let z=-29.5;z<=-10.5;z+=1){const grid=new THREE.GridHelper(1,1,0x76627d,0x76627d);grid.position.set(x,0,z);grid.material.transparent=true;grid.material.opacity=.22;train.add(grid)}
 const secondWagonLight=new THREE.PointLight(0xffc47b,28,26);secondWagonLight.position.set(0,4.2,-20);train.add(secondWagonLight);
+const trainLights=[ceilingLight,secondWagonLight];
+for(const lightZ of [-8,-2,4,8,-28,-22,-16,-12]){
+ const cabinLight=new THREE.PointLight(0xffd39a,5,8);cabinLight.position.set(0,4.25,lightZ);train.add(cabinLight);trainLights.push(cabinLight);
+}
+let trainLightingEnabled=true;
+function toggleTrainLighting(){
+ trainLightingEnabled=!trainLightingEnabled;
+ for(const light of trainLights)light.visible=trainLightingEnabled;
+ toast(trainLightingEnabled?'Освещение поезда включено':'Освещение поезда выключено');
+ saveGame();
+}
+
 // Снаружи — рельсы и тёмная станция.
 for(let x of [-2.4,2.4])box(.16,.18,180,mats.trim,x,-.1,16);
 for(let z=-70;z<100;z+=3.5)box(6,.2,.45,mats.wood,0,-.17,z);
@@ -323,7 +335,7 @@ $('start').onclick=()=>{started=true;$('menu').style.display='none';spawnEnemies
 renderer.domElement.addEventListener('click',()=>{if(started&&!paused&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();else if(buildMode)place();else if(keys.ShiftLeft)shoot();else attack()});
 renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();remove()});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){player.yaw-=e.movementX*.0022*mouseSensitivity;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0018*mouseSensitivity,-1.25,1.25)}});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyB'&&started)toggleBuild();if(e.code==='KeyF'&&started&&!paused)shoot();if(e.code==='KeyR'&&started&&!paused)reloadWeapon();if(e.code==='KeyE'&&started&&!paused&&$('station-panel').style.display!=='block'&&$('chest-panel').style.display!=='block')interact();if(e.code==='Space'&&started&&!paused&&onGround){verticalVelocity=6;onGround=false}if(e.code==='KeyC')crouching=true;if(e.code==='KeyI'&&started&&!paused&&$('station-panel').style.display!=='block'&&$('chest-panel').style.display!=='block'){const inv=$('inventory');const opening=inv.style.display!=='block';inv.style.display=opening?'block':'none';if(opening)document.exitPointerLock?.();else renderer.domElement.requestPointerLock?.();refreshInventory()}if(/^Digit[1-7]$/.test(e.code))setSelected(Number(e.code.slice(5))-1);if(e.code==='Escape'&&$('station-panel').style.display==='block'){closeStation();return}if(e.code==='Escape'&&$('chest-panel').style.display==='block'){closeChest();return}if(e.code==='Escape'&&$('inventory').style.display==='block'){$('inventory').style.display='none';renderer.domElement.requestPointerLock?.();return}if(e.code==='Escape'&&started){setPaused(!paused)}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyL'&&started&&!paused){toggleTrainLighting();return}if(e.code==='KeyB'&&started)toggleBuild();if(e.code==='KeyF'&&started&&!paused)shoot();if(e.code==='KeyR'&&started&&!paused)reloadWeapon();if(e.code==='KeyE'&&started&&!paused&&$('station-panel').style.display!=='block'&&$('chest-panel').style.display!=='block')interact();if(e.code==='Space'&&started&&!paused&&onGround){verticalVelocity=6;onGround=false}if(e.code==='KeyC')crouching=true;if(e.code==='KeyI'&&started&&!paused&&$('station-panel').style.display!=='block'&&$('chest-panel').style.display!=='block'){const inv=$('inventory');const opening=inv.style.display!=='block';inv.style.display=opening?'block':'none';if(opening)document.exitPointerLock?.();else renderer.domElement.requestPointerLock?.();refreshInventory()}if(/^Digit[1-7]$/.test(e.code))setSelected(Number(e.code.slice(5))-1);if(e.code==='Escape'&&$('station-panel').style.display==='block'){closeStation();return}if(e.code==='Escape'&&$('chest-panel').style.display==='block'){closeChest();return}if(e.code==='Escape'&&$('inventory').style.display==='block'){$('inventory').style.display='none';renderer.domElement.requestPointerLock?.();return}if(e.code==='Escape'&&started){setPaused(!paused)}});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')crouching=false});setSelected(0);loadGame();
 $('resume').onclick=()=>setPaused(false);$('station-close').onclick=closeStation;$('chest-close').onclick=closeChest;
 $('save-now').onclick=()=>{saveGame();$('save-status').textContent='Игра сохранена'};
