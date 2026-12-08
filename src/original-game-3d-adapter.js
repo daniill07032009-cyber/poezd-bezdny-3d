@@ -73,6 +73,27 @@ export class OriginalGame3DView{
   this.scene.add(new THREE.HemisphereLight(0xc9d7ff,0x34263d,1.8));const sun=new THREE.DirectionalLight(0xffdfbd,2.2);sun.position.set(-15,24,16);sun.castShadow=true;this.scene.add(sun);
   this.world=new THREE.Group();this.scene.add(this.world);this.floor=mat(0x3d5943);this.entityMeshes=new Map();this.remoteMeshes=new Map();this.playerModel=null;this.clock=new THREE.Clock();
   block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
+  this.train=this.makeTrain();this.scene.add(this.train);
+ }
+ makeTrain(){
+  const g=new THREE.Group(),steel=mat(0x343443,.55,.45),body=mat(0x4a365f,.58,.25),trim=mat(0xb58a50,.38,.45),glass=new THREE.MeshStandardMaterial({color:0x8ac6e8,metalness:.25,roughness:.16,emissive:0x18334b,emissiveIntensity:.4}),wood=mat(0x594638);
+  // Wagon sits behind the player, matching the original side-view train's location relative to the starting point.
+  block(g,6,.22,10,steel,0,.02,-9);
+  block(g,6,.18,10,wood,0,.16,-9);
+  block(g,.22,3.1,10,body,-3,1.7,-9);block(g,.22,3.1,10,body,3,1.7,-9);
+  block(g,6,.22,10,body,0,3.18,-9);
+  for(const z of [-12.7,-9.8,-6.1])for(const x of [-3.13,3.13]){
+   const pane=block(g,.045,1.05,1.45,glass,x,2.15,z);pane.castShadow=false;
+   block(g,.07,.09,1.55,trim,x,2.72,z);block(g,.07,.09,1.55,trim,x,1.58,z);
+  }
+  block(g,.18,2.25,.95,trim,0,1.25,-4.02);
+  block(g,.1,1.8,.72,body,0,1.15,-3.92);
+  for(const x of [-2.65,2.65]){block(g,.18,.2,.35,trim,x,3.28,-9);block(g,.18,.2,.35,trim,x,-.12,-9)}
+  // Interior ribs and warm ceiling lamps make the carriage read as a usable base.
+  for(const z of [-13.6,-11.4,-9.2,-7,-4.8]){block(g,.1,3.05,.12,trim,-2.86,1.72,z);block(g,.1,3.05,.12,trim,2.86,1.72,z)}
+  const lamp=new THREE.PointLight(0xffc77b,2.2,9);lamp.position.set(0,2.8,-9);g.add(lamp);
+  const glow=mat(0xffd18a,.3,.1);block(g,.55,.06,.22,glow,0,3.02,-9);
+  return g;
  }
  makeEntity(e){
   if(e.t==='mon'||e.t==='chick'||['blob','pirate','cannon','snow','wolf','golem','drone','walker','gummy','donut','miner','mole','sandman','fatpoop','bat','skel','sand','poop','ptero','circus','slimus','svarka','ungo'].includes(e.t))return monsterModel(e.t==='mon'?(e.k||'blob'):e.t);
