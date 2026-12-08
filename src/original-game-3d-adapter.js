@@ -55,6 +55,11 @@ export class OriginalGame3DView{
   const objects=[...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})];
   objects.forEach((e,index)=>{const key=e.id??('fallback-'+e.t+'-'+index);live.add(key);this.syncEntity(e,key)});
   for(const [id,obj] of this.entityMeshes){if(!live.has(id)){this.world.remove(obj);this.entityMeshes.delete(id)}}
+  // Remote players are visual-only replicas; authoritative positions remain in PeerJS state.
+  const peers=Array.isArray(remotePlayers)?remotePlayers:Object.entries(remotePlayers||{}).map(([id,p])=>({...p,peerId:id}));
+  const peerLive=new Set();
+  for(const p of peers){const id=p.peerId??p.id;if(id==null)continue;peerLive.add(id);let model=this.remoteMeshes.get(id);if(!model){model=createCharacter(p.ci||0);this.remoteMeshes.set(id,model);this.scene.add(model)}model.position.set(((p.x??G.x)-this.originX)*.045,0,((p.y??G.y)-this.originY)*.045);model.rotation.y=p.f===-1?Math.PI:0;animateCharacter(model,this.clock.elapsedTime,p.mv?1:0)}
+  for(const [id,model] of this.remoteMeshes){if(!peerLive.has(id)){this.scene.remove(model);this.remoteMeshes.delete(id)}}
   // First-person view: the original player sprite is represented by the camera.
   this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,12);
   this.renderer.render(this.scene,this.camera);
