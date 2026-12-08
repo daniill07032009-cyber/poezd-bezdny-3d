@@ -43,8 +43,8 @@ export class OriginalGame3DView{
   if(e.t==='cactus'){const g=new THREE.Group();block(g,.28,1.5,.28,mat(0x438c51),0,.75,0);return g}
   const g=new THREE.Group();block(g,.65,.55,.65,mat(COLORS[e.t]||0x777985),0,.27,0);return g;
  }
- syncEntity(e){
-  let o=this.entityMeshes.get(e.id);if(!o){o=this.makeEntity(e);o.userData.sourceType=e.t;this.world.add(o);this.entityMeshes.set(e.id,o)}
+ syncEntity(e,key=e.id){
+  let o=this.entityMeshes.get(key);if(!o){o=this.makeEntity(e);o.userData.sourceType=e.t;this.world.add(o);this.entityMeshes.set(key,o)}
   o.position.set((e.x-this.originX)*.045,0,(e.y-this.originY)*.045);o.rotation.y=e.f===-1?Math.PI:0;
   const ratio=e.mh?Math.max(.25,Math.min(1,e.hp/e.mh)):1;o.scale.setScalar(e.sz||1);o.userData.healthScale=ratio;
  }
@@ -53,7 +53,7 @@ export class OriginalGame3DView{
   // Render the current original entities as 3D meshes without changing their gameplay data.
   const live=new Set();
   const objects=[...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})];
-  objects.forEach((e,index)=>{if(e.id==null)e.id='fallback-'+e.t+'-'+index;live.add(e.id);this.syncEntity(e)});
+  objects.forEach((e,index)=>{const key=e.id??('fallback-'+e.t+'-'+index);live.add(key);this.syncEntity(e,key)});
   for(const [id,obj] of this.entityMeshes){if(!live.has(id)){this.world.remove(obj);this.entityMeshes.delete(id)}}
   // First-person view: the original player sprite is represented by the camera.
   this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,12);
