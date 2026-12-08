@@ -122,7 +122,7 @@ const brakePivot=new THREE.Group();brakePivot.position.set(0,1.15,.32);brakeCont
 const brakeStem=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.62,12),brakeLeverMat);brakeStem.position.y=.27;brakePivot.add(brakeStem);
 const brakeGrip=new THREE.Mesh(new THREE.SphereGeometry(.13,14,12),brakeLeverMat);brakeGrip.position.y=.56;brakePivot.add(brakeGrip);
 let trainBrakeEngaged=false;
-function toggleTrainBrake(){trainBrakeEngaged=!trainBrakeEngaged;brakePivot.rotation.x=trainBrakeEngaged?.72:-.12;toast(trainBrakeEngaged?'Тормоз затянут':'Тормоз отпущен')}
+function toggleTrainBrake(){trainBrakeEngaged=!trainBrakeEngaged;brakePivot.rotation.x=trainBrakeEngaged ? 0.72 : -0.12;toast(trainBrakeEngaged?'Тормоз затянут':'Тормоз отпущен')}
 
 box(.95,1.12,.58,throttleMat,0,1.18,0,throttleControl);
 box(.72,.1,.62,mats.trim,0,1.76,.01,throttleControl);
