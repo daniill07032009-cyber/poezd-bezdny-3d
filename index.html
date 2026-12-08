@@ -17,7 +17,7 @@ const mats={floor:new THREE.MeshStandardMaterial({color:0x514253,roughness:.8}),
 const box=(w,h,d,mat,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const train=new THREE.Group();scene.add(train);
 // Вагон-база: внутренняя сетка 1x1, открытая центральная часть.
-box(12,.5,20,mats.floor,0,-.28,0,train);
+for(let x=-5.5;x<=5.5;x+=1)for(let z=-9.5;z<=9.5;z+=1)box(.96,.5,.96,mats.floor,x,-.28,z,train);
 for(let x of [-6,6]){box(.35,5,20,mats.wall,x,2.2,0,train);box(.5,.25,20,mats.trim,x,4.75,0,train)}
 box(12,5,.35,mats.wall,0,2.2,10,train);box(12,.25,.4,mats.trim,0,4.75,10,train);\n// Торец вагона со стороны выхода к платформам: дверной проём открыт.\nfor(let x of [-4.25,4.25])box(3.5,5,.35,mats.wall,x,2.2,-10,train);box(5,.9,.35,mats.wall,0,4.25,-10,train);
 box(12,.25,20,mats.wall,0,4.8,0,train);
