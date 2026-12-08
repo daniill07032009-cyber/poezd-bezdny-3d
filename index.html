@@ -112,6 +112,44 @@ for(const x of [-5.78,5.78])for(let z=-9;z<=9;z+=2)box(.08,1.1,1.7,mats.trim,x,.
 for(let x of [-6,6])for(let z of [-10,10])box(.7,5,.7,mats.trim,x,2.2,z,train);
 for(let x of [-6,6])for(let z of [-7,-3,1,5,9]){box(.1,1.5,1.8,mats.glass,x*.99,2.8,z,train);box(.2,.12,2,mats.trim,x*.98,2,z,train)}
 for(let x=-5.5;x<=5.5;x+=1)for(let z=-9.5;z<=9.5;z+=1){let g=new THREE.GridHelper(1,1,0x76627d,0x76627d);g.position.set(x,.0,z);g.material.transparent=true;g.material.opacity=.22;train.add(g)}
+
+/* Внешняя обшивка и детали корпуса первого и второго вагонов */
+const exteriorSteel=new THREE.MeshStandardMaterial({color:0x26323d,metalness:.72,roughness:.48});
+const exteriorLight=new THREE.MeshStandardMaterial({color:0xb77a45,metalness:.58,roughness:.4});
+const stripeMat=new THREE.MeshStandardMaterial({color:0x7fc5d0,metalness:.48,roughness:.34,emissive:0x123c45,emissiveIntensity:.35});
+for(const zc of [0,-20]){
+ for(const side of [-1,1]){
+  box(.22,.48,19.5,exteriorSteel,side*6.18,-.12,zc,train);
+  box(.08,.12,19.2,exteriorLight,side*6.31,.22,zc,train);
+  box(.06,.16,18.8,stripeMat,side*6.32,.52,zc,train);
+  for(let z=zc-8.5;z<=zc+8.5;z+=2.5){
+   box(.12,2.1,.12,exteriorLight,side*6.22,2.35,z,train);
+   box(.16,.12,.18,exteriorSteel,side*6.3,3.75,z,train);
+  }
+ }
+ for(const z of [zc-9.65,zc+9.65]){
+  box(12,.32,.22,exteriorSteel,0,-.12,z,train);
+  box(12,.1,.12,exteriorLight,0,.08,z,train);
+ }
+}
+// Наружные торцевые двери и контрастные ступени у межвагонного стыка.
+for(const z of [-10,-30]){
+ box(2.25,3.8,.16,exteriorSteel,0,2.05,z,train);
+ box(1.9,3.45,.08,stripeMat,0,2.08,z-.1,train);
+ for(const x of [-1.12,1.12])box(.12,3.9,.2,exteriorLight,x,2.05,z-.13,train);
+ box(2.5,.14,.55,exteriorSteel,0,.16,z-.35,train);
+ for(let y=.3;y<1.4;y+=.35)box(2.1,.045,.4,exteriorLight,0,y,z-.42,train);
+}
+// Носовая часть локомотива у переднего торца: бронепанели, фары и верхний прожектор.
+const nose=new THREE.Group();train.add(nose);nose.position.set(0,0,11.2);
+const noseBody=new THREE.Mesh(new THREE.BoxGeometry(10.8,3.5,2.8),exteriorSteel);noseBody.position.set(0,1.7,0);noseBody.castShadow=true;nose.add(noseBody);
+const noseFront=new THREE.Mesh(new THREE.CylinderGeometry(1.65,2.8,10.7,4,1,false),exteriorSteel);noseFront.rotation.z=Math.PI/2;noseFront.rotation.x=Math.PI/2;noseFront.scale.set(1,.28,1);noseFront.position.set(0,1.45,1.05);nose.add(noseFront);
+for(const x of [-3.65,3.65]){
+ const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,.18,16),exteriorLight);lamp.rotation.x=Math.PI/2;lamp.position.set(x,1.55,1.48);nose.add(lamp);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mats.glow);glow.position.set(x,1.55,1.62);nose.add(glow);
+ const spot=new THREE.SpotLight(0xffd58a,18,26,.42,.55,1.4);spot.position.set(x,1.55,1.75);spot.target.position.set(x,1,-12);nose.add(spot,spot.target);
+}
+const topLamp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.16,.22),stripeMat);topLamp.position.set(0,3.2,1.46);nose.add(topLamp);
 const ceilingLight=new THREE.PointLight(0xffc47b,32,28);ceilingLight.position.set(0,4.2,0);train.add(ceilingLight);
 // Второй вагон: дополнительная секция базы с тем же метровым строительным шагом.
 for(let x=-5.5;x<=5.5;x+=1)for(let z=-29.5;z<=-10.5;z+=1)box(.96,.5,.96,mats.floor,x,-.28,z,train);
