@@ -111,7 +111,7 @@ function setPaused(value){
   else if(started)renderer.domElement.requestPointerLock?.();
 }
 function ray(){return new THREE.Raycaster(camera.position,new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion),0,6)}
-function buildTarget(){const r=ray(),hits=r.intersectObject(train,true);if(!hits.length)return null;const p=hits[0].point.clone();const x=Math.round(p.x),z=Math.round(p.z);if(Math.abs(x)>5||Math.abs(z)>9)return null;return {x,z,point:new THREE.Vector3(x,.02,z),key:x+','+z}}
+function buildTarget(){const r=ray(),hits=r.intersectObject(train,true);if(!hits.length)return null;const p=hits[0].point.clone();if(Math.abs(p.y)>0.12)return null;const x=Math.round(p.x),z=Math.round(p.z);if(Math.abs(x)>5||Math.abs(z)>9)return null;return {x,z,point:new THREE.Vector3(x,.02,z),key:x+','+z}}
 function toggleBuild(){buildMode=!buildMode;$('mode').style.display=buildMode?'block':'none';toast(buildMode?'Режим строительства включён':'Режим строительства выключен')}
 function place(){if(!buildMode)return;const t=buildTarget();if(!t)return toast('Смотри на пол внутри вагона');if(placed.has(t.key))return toast('Эта клетка занята');if(materials<1)return toast('Не хватает материалов');const o=makeItem(selected);o.position.copy(t.point);buildGroup.add(o);o.userData.buildType=selected;placed.set(t.key,o);materials--;refresh();saveGame()}
 function remove(){if(!buildMode)return;const r=ray(),hits=r.intersectObjects([...placed.values()],true);if(!hits.length)return;let o=hits[0].object;while(o.parent&&o.parent!==buildGroup)o=o.parent;if(o.parent===buildGroup){for(const [k,v] of placed)if(v===o){placed.delete(k);break}buildGroup.remove(o);materials++;refresh();saveGame();toast('Предмет убран')}}
@@ -126,15 +126,15 @@ document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')crou
 $('resume').onclick=()=>setPaused(false);
 $('save-now').onclick=()=>{saveGame();$('save-status').textContent='Игра сохранена'};
 $('show-settings').onclick=()=>{$('settings-panel').style.display=$('settings-panel').style.display==='block'?'none':'block'};
-$('sensitivity').oninput=e=>{mouseSensitivity=Number(e.target.value)};
-$('fov').oninput=e=>{fieldOfView=Number(e.target.value);camera.fov=fieldOfView;camera.updateProjectionMatrix()};
+$('sensitivity').oninput=e=>{mouseSensitivity=Number(e.target.value)};$('sensitivity').onchange=saveGame;
+$('fov').oninput=e=>{fieldOfView=Number(e.target.value);camera.fov=fieldOfView;camera.updateProjectionMatrix()};$('fov').onchange=saveGame;
 window.addEventListener('beforeunload',saveGame);
 let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
 if(started&&!paused){attackCd=Math.max(0,attackCd-dt);food=Math.max(0,food-dt*.12);if(food<=0)hp=Math.max(0,hp-dt*1.5);
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);let forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw)),move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()){move.normalize();player.pos.addScaledVector(move,(keys.ShiftLeft?7:4.2)*dt)}
 verticalVelocity-=18*dt;player.pos.y+=verticalVelocity*dt;if(player.pos.y<=0){player.pos.y=0;verticalVelocity=0;onGround=true}
 // Игрок может свободно ходить по вагону и выйти через торцевой проём.
-if(player.pos.z>10.5){player.pos.z=10.5}if(player.pos.z<-75)player.pos.z=-75;player.pos.x=THREE.MathUtils.clamp(player.pos.x,-32,32);
+if(player.pos.z>10.5){player.pos.z=10.5}if(player.pos.z<-75)player.pos.z=-75;player.pos.x=THREE.MathUtils.clamp(player.pos.x,-32,32);if(player.pos.z>=-10.5&&player.pos.z<=10.5)player.pos.x=THREE.MathUtils.clamp(player.pos.x,-5.45,5.45);
 for(let e of enemies){let v=player.pos.clone().sub(e.mesh.position),d=v.length();if(d>1.4){v.normalize();e.mesh.position.addScaledVector(v,e.mesh===undefined?0:1.25*dt);e.mesh.rotation.y=Math.atan2(v.x,v.z)}else{e.cd-=dt;if(e.cd<=0){e.cd=1.2;hp=Math.max(0,hp-6);toast('Тварь атакует!')}}}
 if(buildMode&&ghost){const t=buildTarget();if(t){ghost.visible=true;ghost.position.copy(t.point);ghost.position.y=.03}else ghost.visible=false}
 if(hp<=0){hp=100;food=70;player.pos.set(0,0,5);verticalVelocity=0;coins=Math.max(0,coins-5);setPaused(true);toast('Ты погиб. Возвращение на поезд: потеряно 5 монет');saveGame()}if(now-lastSaveAt>10000)saveGame();refresh();if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').style.opacity=0}}
