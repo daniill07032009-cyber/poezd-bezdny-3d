@@ -285,14 +285,15 @@ for(const x of [-5.4,5.4]){
  box(.18,.2,42,railMat,x,-.88,-10,scene);
 }
 for(let z=-31;z<=11;z+=1.8)box(11,.16,.34,sleeperMat,0,-1.03,z,scene);
+const trainWheelMeshes=[];
 function addBogie(z){
  for(const x of [-5.15,5.15]){
   const bogie=new THREE.Group();train.add(bogie);bogie.position.set(x,-.58,z);
   const beam=new THREE.Mesh(new THREE.BoxGeometry(.5,.22,3.1),wheelMat);beam.castShadow=true;bogie.add(beam);
   for(const wz of [-1.02,1.02]){
    const axle=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.42,12),railMat);axle.rotation.z=Math.PI/2;axle.position.z=wz;bogie.add(axle);
-   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.2,20),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(0,-.12,wz);wheel.castShadow=true;bogie.add(wheel);
-   for(const side of [-1,1]){const rim=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.215,20),wheelRim);rim.rotation.z=Math.PI/2;rim.position.set(side*.015,-.12,wz);bogie.add(rim)}
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.2,20),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(0,-.12,wz);wheel.castShadow=true;bogie.add(wheel);trainWheelMeshes.push(wheel);
+   for(const side of [-1,1]){const rim=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.215,20),wheelRim);rim.rotation.z=Math.PI/2;rim.position.set(side*.015,-.12,wz);bogie.add(rim)trainWheelMeshes.push(rim);}
   }
  }
 }
@@ -387,7 +388,7 @@ $('show-settings').onclick=()=>{$('settings-panel').style.display=$('settings-pa
 $('sensitivity').oninput=e=>{mouseSensitivity=Number(e.target.value)};$('sensitivity').onchange=saveGame;
 $('fov').oninput=e=>{fieldOfView=Number(e.target.value);camera.fov=fieldOfView;camera.updateProjectionMatrix()};$('fov').onchange=saveGame;
 window.addEventListener('beforeunload',saveGame);
-let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;const doorStep=Math.min(1,dt*2.8);if(trainEngineRunning){const enginePulse=.85+Math.sin(now*.008)*.15;engineIndicator.material.emissiveIntensity=1.2+enginePulse*.8;engineLeverPivot.rotation.z=Math.sin(now*.012)*.018;}else{engineIndicator.material.emissiveIntensity=.25;engineLeverPivot.rotation.z=0;}doorAnim=THREE.MathUtils.lerp(doorAnim,doorTarget,doorStep);for(const leaf of trainDoorLeaves)leaf.hinge.rotation.y=leaf.side*doorAnim*1.22;weaponRecoil=Math.max(0,weaponRecoil-dt*.8);weaponView.position.z=weaponRecoil;weaponView.rotation.x=-weaponRecoil*.8;reloadAnim=Math.max(0,reloadAnim-dt);const reloadPhase=reloadAnim>0?1-reloadAnim/.72:0;const reloadSwing=reloadAnim>0?Math.sin(reloadPhase*Math.PI)*.42:0;const moving=started&&!paused&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD);weaponBob+=(moving?dt*10:dt*3);armRig.position.y=(moving?Math.sin(weaponBob)*.012:0)-reloadSwing*.16;armRig.rotation.x=reloadSwing;armRig.rotation.z=(moving?Math.sin(weaponBob*.5)*.012:0)+reloadSwing*.22;
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;const doorStep=Math.min(1,dt*2.8);if(trainEngineRunning){for(const wheel of trainWheelMeshes)wheel.rotation.x+=dt*1.8;}if(trainEngineRunning){const enginePulse=.85+Math.sin(now*.008)*.15;engineIndicator.material.emissiveIntensity=1.2+enginePulse*.8;engineLeverPivot.rotation.z=Math.sin(now*.012)*.018;}else{engineIndicator.material.emissiveIntensity=.25;engineLeverPivot.rotation.z=0;}doorAnim=THREE.MathUtils.lerp(doorAnim,doorTarget,doorStep);for(const leaf of trainDoorLeaves)leaf.hinge.rotation.y=leaf.side*doorAnim*1.22;weaponRecoil=Math.max(0,weaponRecoil-dt*.8);weaponView.position.z=weaponRecoil;weaponView.rotation.x=-weaponRecoil*.8;reloadAnim=Math.max(0,reloadAnim-dt);const reloadPhase=reloadAnim>0?1-reloadAnim/.72:0;const reloadSwing=reloadAnim>0?Math.sin(reloadPhase*Math.PI)*.42:0;const moving=started&&!paused&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD);weaponBob+=(moving?dt*10:dt*3);armRig.position.y=(moving?Math.sin(weaponBob)*.012:0)-reloadSwing*.16;armRig.rotation.x=reloadSwing;armRig.rotation.z=(moving?Math.sin(weaponBob*.5)*.012:0)+reloadSwing*.22;
 if(started&&!paused&&$('station-panel').style.display!=='block'&&$('chest-panel').style.display!=='block'&&$('inventory').style.display!=='block'){attackCd=Math.max(0,attackCd-dt);food=Math.max(0,food-dt*.12);if(food<=0)hp=Math.max(0,hp-dt*1.5);
 const previousPosition=player.pos.clone();let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);let forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw)),move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()){move.normalize();player.pos.addScaledVector(move,(keys.ShiftLeft?7:4.2)*dt)}
 for(const obj of placed.values()){if(obj.userData.buildType===5)continue;if(Math.abs(player.pos.x-obj.position.x)<.58&&Math.abs(player.pos.z-obj.position.z)<.58){player.pos.x=previousPosition.x;player.pos.z=previousPosition.z;break}}
