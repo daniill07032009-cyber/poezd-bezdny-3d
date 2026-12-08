@@ -59,10 +59,14 @@ function propModel(kind){
  const g=new THREE.Group(),wood=mat(0x805638),metal=mat(0x656b79),trim=mat(0xb87943);
  if(kind==='bench'){block(g,1.1,.18,.75,wood,0,.78,0);for(const x of [-.42,.42])block(g,.14,.75,.14,wood,x,.36,0);block(g,.3,.12,.2,metal,.15,.94,.04)}
  else if(kind==='furn'){block(g,.85,1,.8,metal,0,.5,0);block(g,.52,.42,.08,mat(0xff8138),0,.36,.42)}
- else if(kind==='chest'){block(g,.9,.55,.7,wood,0,.3,0);block(g,.95,.14,.75,trim,0,.63,0)}\n else if(kind==='couch'){block(g,1.35,.38,.65,wood,0,.35,0);block(g,1.35,.65,.18,wood,0,.72,-.24);for(const x of [-.52,.52])block(g,.16,.3,.65,trim,x,.55,0)}\n else if(kind==='toilet'){block(g,.52,.48,.62,mat(0xe6e9ef),0,.28,0);block(g,.5,.58,.22,mat(0xf3f4f7),0,.78,-.2);const seat=new THREE.Mesh(new THREE.TorusGeometry(.2,.055,8,18),mat(0xb9c1cc));seat.rotation.x=Math.PI/2;seat.position.set(0,.55,.12);g.add(seat)}\n else if(kind==='door'){block(g,.12,2.5,1.1,wood,0,1.25,0);block(g,.08,.1,.1,trim,.08,1.2,.3)}
+ else if(kind==='chest'){block(g,.9,.55,.7,wood,0,.3,0);block(g,.95,.14,.75,trim,0,.63,0)}
+ else if(kind==='couch'){block(g,1.35,.38,.65,wood,0,.35,0);block(g,1.35,.65,.18,wood,0,.72,-.24);for(const x of [-.52,.52])block(g,.16,.3,.65,trim,x,.55,0)}
+ else if(kind==='toilet'){block(g,.52,.48,.62,mat(0xe6e9ef),0,.28,0);block(g,.5,.58,.22,mat(0xf3f4f7),0,.78,-.2);const seat=new THREE.Mesh(new THREE.TorusGeometry(.2,.055,8,18),mat(0xb9c1cc));seat.rotation.x=Math.PI/2;seat.position.set(0,.55,.12);g.add(seat)}
+ else if(kind==='door'){block(g,.12,2.5,1.1,wood,0,1.25,0);block(g,.08,.1,.1,trim,.08,1.2,.3)}
  else if(kind==='mech'){block(g,1.25,1.55,.8,metal,0,.85,0);block(g,.85,.5,.65,trim,0,1.9,0)}
  else if(kind==='moto'){block(g,1.25,.35,.45,mat(0xb83e3e),0,.55,0);for(const x of [-.48,.48]){const w=new THREE.Mesh(new THREE.TorusGeometry(.25,.07,8,16),mat(0x24242b));w.rotation.y=Math.PI/2;w.position.set(x,.25,0);g.add(w)}}
- else if(kind==='wall'){block(g,2.8,2.5,.18,metal,0,1.25,0);for(const x of [-1.25,1.25])block(g,.12,2.6,.24,trim,x,1.3,0)}\n else {block(g,.8,.8,.8,wood,0,.4,0)}
+ else if(kind==='wall'){block(g,2.8,2.5,.18,metal,0,1.25,0);for(const x of [-1.25,1.25])block(g,.12,2.6,.24,trim,x,1.3,0)}
+ else {block(g,.8,.8,.8,wood,0,.4,0)}
  return g;
 }
 export class OriginalGame3DView{
