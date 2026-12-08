@@ -13,13 +13,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=id=>document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color(0x090714);scene.fog=new THREE.FogExp2(0x100b20,.009);
 const camera=new THREE.PerspectiveCamera(78,innerWidth/innerHeight,.1,300),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;$('game').append(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9a8acb,0x1b1420,1.7));const sun=new THREE.DirectionalLight(0xffd5a0,2.4);sun.position.set(-15,25,10);sun.castShadow=true;scene.add(sun);
-const mats={floor:new THREE.MeshStandardMaterial({color:0x514253,roughness:.8}),wall:new THREE.MeshStandardMaterial({color:0x49334f,roughness:.55,metalness:.45}),trim:new THREE.MeshStandardMaterial({color:0xb87943,metalness:.55,roughness:.35}),glass:new THREE.MeshStandardMaterial({color:0x7ca9bd,metalness:.25,roughness:.2}),wood:new THREE.MeshStandardMaterial({color:0x805638}),stone:new THREE.MeshStandardMaterial({color:0x68616f}),enemy:new THREE.MeshStandardMaterial({color:0x8c315e}),glow:new THREE.MeshStandardMaterial({color:0xffa34b,emissive:0xff4a14,emissiveIntensity:1.8})};
+const mats={floor:new THREE.MeshStandardMaterial({color:0x514253,roughness:.8}),wall:new THREE.MeshStandardMaterial({color:0x49334f,roughness:.55,metalness:.45}),trim:new THREE.MeshStandardMaterial({color:0xb87943,metalness:.55,roughness:.35}),glass:new THREE.MeshStandardMaterial({color:0x7ca9bd,metalness:.25,roughness:.2}),wood:new THREE.MeshStandardMaterial({color:0x805638}),stone:new THREE.MeshStandardMaterial({color:0x68616f}),enemy:new THREE.MeshStandardMaterial({color:0x8c315e}),glow:new THREE.MeshStandardMaterial({color:0xffa34b,emissive:0xff4a14,emissiveIntensity:1.8}),gold:new THREE.MeshStandardMaterial({color:0xe5b94f,metalness:.7,roughness:.3})};
 const box=(w,h,d,mat,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
 const train=new THREE.Group();scene.add(train);
 // Вагон-база: внутренняя сетка 1x1, открытая центральная часть.
 for(let x=-5.5;x<=5.5;x+=1)for(let z=-9.5;z<=9.5;z+=1)box(.96,.5,.96,mats.floor,x,-.28,z,train);
 for(let x of [-6,6]){box(.35,5,20,mats.wall,x,2.2,0,train);box(.5,.25,20,mats.trim,x,4.75,0,train)}
-box(12,5,.35,mats.wall,0,2.2,10,train);box(12,.25,.4,mats.trim,0,4.75,10,train);\n// Торец вагона со стороны выхода к платформам: дверной проём открыт.\nfor(let x of [-4.25,4.25])box(3.5,5,.35,mats.wall,x,2.2,-10,train);box(5,.9,.35,mats.wall,0,4.25,-10,train);
+box(12,5,.35,mats.wall,0,2.2,10,train);box(12,.25,.4,mats.trim,0,4.75,10,train);
+// Торец вагона со стороны выхода к платформам: дверной проём открыт.
+for(let x of [-4.25,4.25])box(3.5,5,.35,mats.wall,x,2.2,-10,train);box(5,.9,.35,mats.wall,0,4.25,-10,train);
 box(12,.25,20,mats.wall,0,4.8,0,train);
 for(let x of [-6,6])for(let z of [-10,10])box(.7,5,.7,mats.trim,x,2.2,z,train);
 for(let x of [-6,6])for(let z of [-7,-3,1,5,9]){box(.1,1.5,1.8,mats.glass,x*.99,2.8,z,train);box(.2,.12,2,mats.trim,x*.98,2,z,train)}
