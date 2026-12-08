@@ -9,32 +9,26 @@
 <div id="help" class="panel">WASD — движение · Мышь — обзор · Shift — бег · E — использовать · B — строительство · 1–4 — предмет · ЛКМ — действие · Esc — курсор</div><div id="toast" class="panel"></div>
 <div id="menu"><section class="panel"><h1>ПОЕЗД БЕЗДНЫ<br>3D</h1><p>Вид от первого лица. Поезд — твоя передвижная база: обустраивай вагон блоками, ставь верстак, печь, сундук и фонари. Выходи на платформы за ресурсами и возвращайся домой.</p><p><b>Строительство:</b> B — включить режим, 1–4 — выбрать объект, ЛКМ — разместить на сетке, ПКМ — убрать.</p><button id="start">НАЧАТЬ ПУТЕШЕСТВИЕ</button></section></div>
 <script>
-window.addEventListener('error', event => {
-  const menu = document.querySelector('#menu section');
-  if (menu && document.getElementById('menu').style.display !== 'none') {
-    let note = document.getElementById('startup-error');
+(function () {
+  function showStartupError(message) {
+    var menu = document.querySelector('#menu section');
+    if (!menu || document.getElementById('menu').style.display === 'none') return;
+    var note = document.getElementById('startup-error');
     if (!note) {
       note = document.createElement('p');
       note.id = 'startup-error';
       note.style.color = '#ff9b9b';
       menu.appendChild(note);
     }
-    note.textContent = 'Ошибка запуска: ' + (event.message || 'не удалось выполнить JavaScript') + '. Обнови страницу; если ошибка повторится, пришли скриншот.';
+    note.textContent = 'Game startup error: ' + String(message || 'Unknown error');
   }
-});
-window.addEventListener('unhandledrejection', event => {
-  const menu = document.querySelector('#menu section');
-  if (menu && document.getElementById('menu').style.display !== 'none') {
-    let note = document.getElementById('startup-error');
-    if (!note) {
-      note = document.createElement('p');
-      note.id = 'startup-error';
-      note.style.color = '#ff9b9b';
-      menu.appendChild(note);
-    }
-    note.textContent = 'Ошибка загрузки игры: ' + String(event.reason || 'неизвестная ошибка') + '. Проверь интернет и обнови страницу.';
-  }
-});
+  window.addEventListener('error', function (event) {
+    showStartupError(event && event.message);
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    showStartupError(event && event.reason);
+  });
+})();
 </script>
 <script type="module">
 let THREE;
