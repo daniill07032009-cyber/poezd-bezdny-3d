@@ -121,6 +121,32 @@ export class OriginalGame3DView{
   const p=hits[0].point,x=Math.max(-12,Math.min(12,Math.round(p.x))),z=Math.max(-12,Math.min(12,Math.round(p.z)));
   this.buildPreview.position.set(x,0,z);this.buildPreview.visible=true;
  }
+ getOriginalBuildTarget(){
+  if(!this.buildMode||!this.buildPreview.visible)return null;
+  // Translate the voxel preview back into the original side-view coordinate system.
+  return {x:Math.round(this.originX+this.buildPreview.position.x/.045),y:Math.round(this.originY+this.buildPreview.position.z/.045)};
+ }
+ syncOriginalProps(G){
+  if(!G||!Array.isArray(G.props))return;
+  const live=new Set();
+  G.props.forEach((p,index)=>{
+   const key='original-prop-'+(p.id??(p.t+'-'+index));live.add(key);
+   let obj=this.entityMeshes.get(key);
+   if(!obj){obj=this.makeEntity(p);obj.userData.sourceType=p.t;this.world.add(obj);this.entityMeshes.set(key,obj)}
+   obj.position.set((p.x-this.originX)*.045,0,(p.y-this.originY)*.045);
+   obj.rotation.y=p.f===-1?Math.PI:0;
+   obj.scale.setScalar(p.sz||1);
+  });
+  for(const [key,obj] of this.entityMeshes){if(key.startsWith('original-prop-')&&!live.has(key)){this.world.remove(obj);this.entityMeshes.delete(key)}}
+ }
+ requestOriginalPlacement(kind,placeCallback){
+  if(typeof placeCallback!=='function')throw new TypeError('Original placement callback is required');
+  if(!this.buildMode||!this.buildPreview.visible)return false;
+  const target=this.getOriginalBuildTarget();
+  // The original callback owns inventory checks, material costs, multiplayer events and persistence.
+  placeCallback(kind,target);
+  return target;
+ }
  placeBuildPiece(kind=this.buildMaterial){
   if(!this.buildMode||!this.buildPreview.visible)return null;
   const x=this.buildPreview.position.x,z=this.buildPreview.position.z,key=x+','+z;
