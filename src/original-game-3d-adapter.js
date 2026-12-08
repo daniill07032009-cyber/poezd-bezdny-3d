@@ -75,7 +75,7 @@ export class OriginalGame3DView{
   block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
   this.train=this.makeTrain();this.scene.add(this.train);
   this.buildPieces=new Map();this.buildMode=false;this.buildMaterial='block';this.buildRaycaster=new THREE.Raycaster();this.buildPointer=new THREE.Vector2(0,0);
-  this.buildFloor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshBasicMaterial({visible:false}));this.buildFloor.rotation.x=-Math.PI/2;this.buildFloor.position.y=.015;this.scene.add(this.buildFloor);
+  this.buildFloor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({visible:false}));this.buildFloor.rotation.x=-Math.PI/2;this.buildFloor.position.y=.015;this.scene.add(this.buildFloor);
   this.buildPreview=this.makeBuildPiece('block');this.buildPreview.visible=false;this.scene.add(this.buildPreview);
 
  }
@@ -106,6 +106,7 @@ export class OriginalGame3DView{
   else if(kind==='lamp'){block(g,.18,1.8, .18,mat(0x4c5261),0,.9,0);const light=new THREE.PointLight(0xffc77b,1.8,7);light.position.y=1.9;g.add(light);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat(0xffd18a));bulb.position.y=1.9;g.add(bulb)}
   return g;
  }
+ setBuildPointer(x,y){this.buildPointer.set(x,y)}
  setBuildMode(enabled,kind=this.buildMaterial){
   this.buildMode=!!enabled;this.buildMaterial=kind;
   this.buildPreview.visible=this.buildMode;
@@ -117,7 +118,7 @@ export class OriginalGame3DView{
   this.buildRaycaster.setFromCamera(this.buildPointer,this.camera);
   const hits=this.buildRaycaster.intersectObject(this.buildFloor,false);
   if(!hits.length){this.buildPreview.visible=false;return}
-  const p=hits[0].point,x=Math.round(p.x),z=Math.round(p.z);
+  const p=hits[0].point,x=Math.max(-12,Math.min(12,Math.round(p.x))),z=Math.max(-12,Math.min(12,Math.round(p.z)));
   this.buildPreview.position.set(x,0,z);this.buildPreview.visible=true;
  }
  placeBuildPiece(kind=this.buildMaterial){
@@ -157,7 +158,7 @@ export class OriginalGame3DView{
   for(const p of peers){const id=p.peerId??p.id;if(id==null)continue;peerLive.add(id);let model=this.remoteMeshes.get(id);if(!model){model=createCharacter(p.ci||0);this.remoteMeshes.set(id,model);this.scene.add(model)}model.position.set(((p.x??G.x)-this.originX)*.045,0,((p.y??G.y)-this.originY)*.045);model.rotation.y=p.f===-1?Math.PI:0;animateCharacter(model,this.clock.elapsedTime,p.mv?1:0)}
   for(const [id,model] of this.remoteMeshes){if(!peerLive.has(id)){this.scene.remove(model);this.remoteMeshes.delete(id)}}
   // First-person view: the original player sprite is represented by the camera.
-  this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,12);
+  this.camera.position.set(0,1.65,0);this.camera.lookAt(0,0,12);
   this.updateBuildPreview();
   this.renderer.render(this.scene,this.camera);
  }
