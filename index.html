@@ -90,13 +90,15 @@ const train=new THREE.Group();scene.add(train);
 const enginePanelMat=new THREE.MeshStandardMaterial({color:0x202b34,metalness:.78,roughness:.38});
 const engineLampOff=new THREE.MeshStandardMaterial({color:0x4b2424,emissive:0x230707,emissiveIntensity:.25});
 const engineLampOn=new THREE.MeshStandardMaterial({color:0x55dfaa,emissive:0x1aa879,emissiveIntensity:1.6});
+const engineLeverMat=new THREE.MeshStandardMaterial({color:0xc18a50,metalness:.72,roughness:.34});
+const engineGripMat=new THREE.MeshStandardMaterial({color:0x54d9e7,emissive:0x167b89,emissiveIntensity:1.1});
 const engineControl=new THREE.Group();train.add(engineControl);engineControl.position.set(-4.75,0,6.4);
 box(.95,1.05,.62,enginePanelMat,0,1.18,0,engineControl);
 box(.7,.12,.68,mats.trim,0,1.72,.01,engineControl);
 const engineIndicator=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),engineLampOff);engineIndicator.position.set(0,1.58,.36);engineControl.add(engineIndicator);
 const engineLeverPivot=new THREE.Group();engineLeverPivot.position.set(0,1.25,.34);engineControl.add(engineLeverPivot);
-const engineLever=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.58,12),exteriorLight);engineLever.position.y=.25;engineLever.rotation.x=-.22;engineLeverPivot.add(engineLever);
-const engineGrip=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),doorGlowMat);engineGrip.position.set(0,.54,0);engineLeverPivot.add(engineGrip);
+const engineLever=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.58,12),engineLeverMat);engineLever.position.y=.25;engineLever.rotation.x=-.22;engineLeverPivot.add(engineLever);
+const engineGrip=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),engineGripMat);engineGrip.position.set(0,.54,0);engineLeverPivot.add(engineGrip);
 let trainEngineRunning=false;
 function toggleTrainEngine(){
  trainEngineRunning=!trainEngineRunning;
