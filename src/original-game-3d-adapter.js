@@ -119,7 +119,7 @@ export class OriginalGame3DView{
   const hits=this.buildRaycaster.intersectObject(this.buildFloor,false);
   if(!hits.length){this.buildPreview.visible=false;return}
   const p=hits[0].point,x=Math.max(-2.5,Math.min(2.5,Math.round(p.x*2)/2)),z=Math.max(-13.5,Math.min(-4.5,Math.round(p.z*2)/2));
-  this.buildPreview.position.set(x,0,z);this.buildPreview.visible=true;
+  this.buildPreview.position.set(x,.2,z);this.buildPreview.visible=true;
  }
  getOriginalBuildTarget(){
   if(!this.buildMode||!this.buildPreview.visible)return null;
@@ -151,7 +151,7 @@ export class OriginalGame3DView{
   if(!this.buildMode||!this.buildPreview.visible)return null;
   const x=this.buildPreview.position.x,z=this.buildPreview.position.z,key=x+','+z;
   if(this.buildPieces.has(key))return null;
-  const obj=this.makeBuildPiece(kind);obj.position.set(x,0,z);this.scene.add(obj);this.buildPieces.set(key,obj);return {x,z,kind};
+  const obj=this.makeBuildPiece(kind);obj.position.set(x,.2,z);this.scene.add(obj);this.buildPieces.set(key,obj);return {x,z,kind};
  }
  removeBuildPiece(x,z){
   const key=Math.round(x)+','+Math.round(z),obj=this.buildPieces.get(key);
