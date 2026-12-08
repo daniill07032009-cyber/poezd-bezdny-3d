@@ -175,9 +175,10 @@ export class OriginalGame3DView{
   if(!G)return;this.originX=G.x;this.originY=G.y;
   // Render the current original entities as 3D meshes without changing their gameplay data.
   const live=new Set();
-  const objects=[...(G.ents||[]),...(G.props||[]),...Object.values(G.rm||{})];
+  const objects=[...(G.ents||[]),...Object.values(G.rm||{})];
   objects.forEach((e,index)=>{const key=e.id??('fallback-'+e.t+'-'+index);live.add(key);this.syncEntity(e,key)});
-  for(const [id,obj] of this.entityMeshes){if(!live.has(id)){this.world.remove(obj);this.entityMeshes.delete(id)}}
+  for(const [id,obj] of this.entityMeshes){if(!id.startsWith('original-prop-')&&!live.has(id)){this.world.remove(obj);this.entityMeshes.delete(id)}}
+  this.syncOriginalProps(G);
   // Remote players are visual-only replicas; authoritative positions remain in PeerJS state.
   const peers=Array.isArray(remotePlayers)?remotePlayers:Object.entries(remotePlayers||{}).map(([id,p])=>({...p,peerId:id}));
   const peerLive=new Set();
