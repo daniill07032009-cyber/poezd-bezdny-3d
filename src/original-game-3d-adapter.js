@@ -74,6 +74,10 @@ export class OriginalGame3DView{
   this.world=new THREE.Group();this.scene.add(this.world);this.floor=mat(0x3d5943);this.entityMeshes=new Map();this.remoteMeshes=new Map();this.playerModel=null;this.clock=new THREE.Clock();
   block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
   this.train=this.makeTrain();this.scene.add(this.train);
+  this.buildPieces=new Map();this.buildMode=false;this.buildMaterial='block';this.buildRaycaster=new THREE.Raycaster();this.buildPointer=new THREE.Vector2(0,0);
+  this.buildFloor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshBasicMaterial({visible:false}));this.buildFloor.rotation.x=-Math.PI/2;this.buildFloor.position.y=.015;this.scene.add(this.buildFloor);
+  this.buildPreview=this.makeBuildPiece('block');this.buildPreview.visible=false;this.scene.add(this.buildPreview);
+
  }
  makeTrain(){
   const g=new THREE.Group(),steel=mat(0x343443,.55,.45),body=mat(0x4a365f,.58,.25),trim=mat(0xb58a50,.38,.45),glass=new THREE.MeshStandardMaterial({color:0x8ac6e8,metalness:.25,roughness:.16,emissive:0x18334b,emissiveIntensity:.4}),wood=mat(0x594638);
@@ -94,6 +98,37 @@ export class OriginalGame3DView{
   const lamp=new THREE.PointLight(0xffc77b,2.2,9);lamp.position.set(0,2.8,-9);g.add(lamp);
   const glow=mat(0xffd18a,.3,.1);block(g,.55,.06,.22,glow,0,3.02,-9);
   return g;
+ }
+ makeBuildPiece(kind){
+  const g=new THREE.Group();
+  if(kind==='bench'||kind==='furn'||kind==='chest'||kind==='mech'||kind==='moto'||kind==='turret')g.add(propModel(kind));
+  else if(kind==='block'){block(g,1,1,1,mat(0x788394),0,.5,0);const edge=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1));g.add(new THREE.LineSegments(edge,new THREE.LineBasicMaterial({color:0xc9d5e6})))}
+  else if(kind==='lamp'){block(g,.18,1.8, .18,mat(0x4c5261),0,.9,0);const light=new THREE.PointLight(0xffc77b,1.8,7);light.position.y=1.9;g.add(light);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat(0xffd18a));bulb.position.y=1.9;g.add(bulb)}
+  return g;
+ }
+ setBuildMode(enabled,kind=this.buildMaterial){
+  this.buildMode=!!enabled;this.buildMaterial=kind;
+  this.buildPreview.visible=this.buildMode;
+  if(this.buildPreview.parent)this.scene.remove(this.buildPreview);
+  this.buildPreview=this.makeBuildPiece(kind);this.buildPreview.visible=this.buildMode;this.scene.add(this.buildPreview);
+ }
+ updateBuildPreview(){
+  if(!this.buildMode)return;
+  this.buildRaycaster.setFromCamera(this.buildPointer,this.camera);
+  const hits=this.buildRaycaster.intersectObject(this.buildFloor,false);
+  if(!hits.length){this.buildPreview.visible=false;return}
+  const p=hits[0].point,x=Math.round(p.x),z=Math.round(p.z);
+  this.buildPreview.position.set(x,0,z);this.buildPreview.visible=true;
+ }
+ placeBuildPiece(kind=this.buildMaterial){
+  if(!this.buildMode||!this.buildPreview.visible)return null;
+  const x=this.buildPreview.position.x,z=this.buildPreview.position.z,key=x+','+z;
+  if(this.buildPieces.has(key))return null;
+  const obj=this.makeBuildPiece(kind);obj.position.set(x,0,z);this.scene.add(obj);this.buildPieces.set(key,obj);return {x,z,kind};
+ }
+ removeBuildPiece(x,z){
+  const key=Math.round(x)+','+Math.round(z),obj=this.buildPieces.get(key);
+  if(!obj)return false;this.scene.remove(obj);this.buildPieces.delete(key);return true;
  }
  makeEntity(e){
   if(e.t==='mon'||e.t==='chick'||['blob','pirate','cannon','snow','wolf','golem','drone','walker','gummy','donut','miner','mole','sandman','fatpoop','bat','skel','sand','poop','ptero','circus','slimus','svarka','ungo'].includes(e.t))return monsterModel(e.t==='mon'?(e.k||'blob'):e.t);
@@ -123,8 +158,9 @@ export class OriginalGame3DView{
   for(const [id,model] of this.remoteMeshes){if(!peerLive.has(id)){this.scene.remove(model);this.remoteMeshes.delete(id)}}
   // First-person view: the original player sprite is represented by the camera.
   this.camera.position.set(0,1.65,0);this.camera.lookAt(0,1.65,12);
+  this.updateBuildPreview();
   this.renderer.render(this.scene,this.camera);
  }
  resize(w,h){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h)}
- dispose(){this.renderer.dispose();this.container.removeChild(this.renderer.domElement)}
+ dispose(){this.renderer.dispose();this.container.removeChild(this.renderer.domElement);this.scene.remove(this.buildFloor,this.buildPreview);for(const o of this.buildPieces.values())this.scene.remove(o);this.buildPieces.clear()}
 }
