@@ -19,7 +19,7 @@ const train=new THREE.Group();scene.add(train);
 // Вагон-база: внутренняя сетка 1x1, открытая центральная часть.
 box(12,.5,20,mats.floor,0,-.28,0,train);
 for(let x of [-6,6]){box(.35,5,20,mats.wall,x,2.2,0,train);box(.5,.25,20,mats.trim,x,4.75,0,train)}
-box(12,5,.35,mats.wall,0,2.2,-10,train);box(12,.25,.4,mats.trim,0,4.75,-10,train);\n// Торец вагона со стороны выхода: дверной проём оставлен открытым.\nfor(let x of [-4.25,4.25])box(3.5,5,.35,mats.wall,x,2.2,10,train);box(5,.9,.35,mats.wall,0,4.25,10,train);
+box(12,5,.35,mats.wall,0,2.2,10,train);box(12,.25,.4,mats.trim,0,4.75,10,train);\n// Торец вагона со стороны выхода к платформам: дверной проём открыт.\nfor(let x of [-4.25,4.25])box(3.5,5,.35,mats.wall,x,2.2,-10,train);box(5,.9,.35,mats.wall,0,4.25,-10,train);
 box(12,.25,20,mats.wall,0,4.8,0,train);
 for(let x of [-6,6])for(let z of [-10,10])box(.7,5,.7,mats.trim,x,2.2,z,train);
 for(let x of [-6,6])for(let z of [-7,-3,1,5,9]){box(.1,1.5,1.8,mats.glass,x*.99,2.8,z,train);box(.2,.12,2,mats.trim,x*.98,2,z,train)}
