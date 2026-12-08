@@ -137,7 +137,7 @@ verticalVelocity-=18*dt;player.pos.y+=verticalVelocity*dt;if(player.pos.y<=0){pl
 if(player.pos.z>10.5){player.pos.z=10.5}if(player.pos.z<-75)player.pos.z=-75;player.pos.x=THREE.MathUtils.clamp(player.pos.x,-32,32);
 for(let e of enemies){let v=player.pos.clone().sub(e.mesh.position),d=v.length();if(d>1.4){v.normalize();e.mesh.position.addScaledVector(v,e.mesh===undefined?0:1.25*dt);e.mesh.rotation.y=Math.atan2(v.x,v.z)}else{e.cd-=dt;if(e.cd<=0){e.cd=1.2;hp=Math.max(0,hp-6);toast('Тварь атакует!')}}}
 if(buildMode&&ghost){const t=buildTarget();if(t){ghost.visible=true;ghost.position.copy(t.point);ghost.position.y=.03}else ghost.visible=false}
-if(hp<=0){hp=100;food=70;player.pos.set(0,0,5);verticalVelocity=0;coins=Math.max(0,coins-5);paused=true;toast('Ты погиб. Возвращение на поезд: потеряно 5 монет');saveGame()}if(now-lastSaveAt>10000)saveGame();refresh();if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').style.opacity=0}}
+if(hp<=0){hp=100;food=70;player.pos.set(0,0,5);verticalVelocity=0;coins=Math.max(0,coins-5);setPaused(true);toast('Ты погиб. Возвращение на поезд: потеряно 5 монет');saveGame()}if(now-lastSaveAt>10000)saveGame();refresh();if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').style.opacity=0}}
 camera.position.set(player.pos.x,crouching?1.05+player.pos.y:1.68+player.pos.y,player.pos.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;renderer.render(scene,camera)}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
