@@ -59,10 +59,10 @@ function propModel(kind){
  const g=new THREE.Group(),wood=mat(0x805638),metal=mat(0x656b79),trim=mat(0xb87943);
  if(kind==='bench'){block(g,1.1,.18,.75,wood,0,.78,0);for(const x of [-.42,.42])block(g,.14,.75,.14,wood,x,.36,0);block(g,.3,.12,.2,metal,.15,.94,.04)}
  else if(kind==='furn'){block(g,.85,1,.8,metal,0,.5,0);block(g,.52,.42,.08,mat(0xff8138),0,.36,.42)}
- else if(kind==='chest'){block(g,.9,.55,.7,wood,0,.3,0);block(g,.95,.14,.75,trim,0,.63,0)}
+ else if(kind==='chest'){block(g,.9,.55,.7,wood,0,.3,0);block(g,.95,.14,.75,trim,0,.63,0)}\n else if(kind==='couch'){block(g,1.35,.38,.65,wood,0,.35,0);block(g,1.35,.65,.18,wood,0,.72,-.24);for(const x of [-.52,.52])block(g,.16,.3,.65,trim,x,.55,0)}\n else if(kind==='toilet'){block(g,.52,.48,.62,mat(0xe6e9ef),0,.28,0);block(g,.5,.58,.22,mat(0xf3f4f7),0,.78,-.2);const seat=new THREE.Mesh(new THREE.TorusGeometry(.2,.055,8,18),mat(0xb9c1cc));seat.rotation.x=Math.PI/2;seat.position.set(0,.55,.12);g.add(seat)}\n else if(kind==='door'){block(g,.12,2.5,1.1,wood,0,1.25,0);block(g,.08,.1,.1,trim,.08,1.2,.3)}
  else if(kind==='mech'){block(g,1.25,1.55,.8,metal,0,.85,0);block(g,.85,.5,.65,trim,0,1.9,0)}
  else if(kind==='moto'){block(g,1.25,.35,.45,mat(0xb83e3e),0,.55,0);for(const x of [-.48,.48]){const w=new THREE.Mesh(new THREE.TorusGeometry(.25,.07,8,16),mat(0x24242b));w.rotation.y=Math.PI/2;w.position.set(x,.25,0);g.add(w)}}
- else {block(g,.8,.8,.8,kind==='wall'?metal:wood,0,.4,0)}
+ else if(kind==='wall'){block(g,2.8,2.5,.18,metal,0,1.25,0);for(const x of [-1.25,1.25])block(g,.12,2.6,.24,trim,x,1.3,0)}\n else {block(g,.8,.8,.8,wood,0,.4,0)}
  return g;
 }
 export class OriginalGame3DView{
@@ -75,7 +75,7 @@ export class OriginalGame3DView{
   block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
   this.train=this.makeTrain();this.scene.add(this.train);
   this.buildPieces=new Map();this.buildMode=false;this.buildMaterial='block';this.buildRaycaster=new THREE.Raycaster();this.buildPointer=new THREE.Vector2(0,0);
-  this.buildFloor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({visible:false}));this.buildFloor.rotation.x=-Math.PI/2;this.buildFloor.position.y=.015;this.scene.add(this.buildFloor);
+  this.buildFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,10),new THREE.MeshBasicMaterial({visible:false}));this.buildFloor.rotation.x=-Math.PI/2;this.buildFloor.position.set(0,.19,-9);this.scene.add(this.buildFloor);
   this.buildPreview=this.makeBuildPiece('block');this.buildPreview.visible=false;this.scene.add(this.buildPreview);
 
  }
@@ -101,7 +101,7 @@ export class OriginalGame3DView{
  }
  makeBuildPiece(kind){
   const g=new THREE.Group();
-  if(kind==='bench'||kind==='furn'||kind==='chest'||kind==='mech'||kind==='moto'||kind==='turret')g.add(propModel(kind));
+  if(['bench','furn','chest','mech','moto','turret','wall','door','couch','toilet'].includes(kind))g.add(propModel(kind));
   else if(kind==='block'){block(g,1,1,1,mat(0x788394),0,.5,0);const edge=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1));g.add(new THREE.LineSegments(edge,new THREE.LineBasicMaterial({color:0xc9d5e6})))}
   else if(kind==='lamp'){block(g,.18,1.8, .18,mat(0x4c5261),0,.9,0);const light=new THREE.PointLight(0xffc77b,1.8,7);light.position.y=1.9;g.add(light);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat(0xffd18a));bulb.position.y=1.9;g.add(bulb)}
   return g;
@@ -118,7 +118,7 @@ export class OriginalGame3DView{
   this.buildRaycaster.setFromCamera(this.buildPointer,this.camera);
   const hits=this.buildRaycaster.intersectObject(this.buildFloor,false);
   if(!hits.length){this.buildPreview.visible=false;return}
-  const p=hits[0].point,x=Math.max(-12,Math.min(12,Math.round(p.x))),z=Math.max(-12,Math.min(12,Math.round(p.z)));
+  const p=hits[0].point,x=Math.max(-2.5,Math.min(2.5,Math.round(p.x*2)/2)),z=Math.max(-13.5,Math.min(-4.5,Math.round(p.z*2)/2));
   this.buildPreview.position.set(x,0,z);this.buildPreview.visible=true;
  }
  getOriginalBuildTarget(){
@@ -161,7 +161,7 @@ export class OriginalGame3DView{
   if(e.t==='mon'||e.t==='chick'||['blob','pirate','cannon','snow','wolf','golem','drone','walker','gummy','donut','miner','mole','sandman','fatpoop','bat','skel','sand','poop','ptero','circus','slimus','svarka','ungo'].includes(e.t))return monsterModel(e.t==='mon'?(e.k||'blob'):e.t);
   if(e.t==='pk'){const g=new THREE.Group(),m=mat(COLORS.pk);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.24),m);gem.position.y=.28;g.add(gem);return g}
   if(e.t==='kiwi'){const g=new THREE.Group();block(g,.5,.65,.4,mat(COLORS.kiwi),0,.4,0);return g}
-  if(['bench','furn','chest','wall','door','mech','moto','turret'].includes(e.t))return propModel(e.t);
+  if(['bench','furn','chest','wall','door','mech','moto','turret','couch','toilet'].includes(e.t))return propModel(e.t);
   if(e.t==='tree'){const g=new THREE.Group();block(g,.28,1.5,.28,mat(0x795235),0,.75,0);const crown=new THREE.Mesh(new THREE.ConeGeometry(.8,1.8,7),mat(0x347b48));crown.position.y=2;g.add(crown);return g}
   if(e.t==='cactus'){const g=new THREE.Group();block(g,.28,1.5,.28,mat(0x438c51),0,.75,0);return g}
   const g=new THREE.Group();block(g,.65,.55,.65,mat(COLORS[e.t]||0x777985),0,.27,0);return g;
