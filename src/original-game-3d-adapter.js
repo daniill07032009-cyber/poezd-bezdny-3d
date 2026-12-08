@@ -31,7 +31,7 @@ export class OriginalGame3DView{
   this.camera=new THREE.PerspectiveCamera(65,width/height,.1,250);this.camera.position.set(0,2,10);
   this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));this.renderer.setSize(width,height);this.renderer.shadowMap.enabled=true;container.appendChild(this.renderer.domElement);
   this.scene.add(new THREE.HemisphereLight(0xc9d7ff,0x34263d,1.8));const sun=new THREE.DirectionalLight(0xffdfbd,2.2);sun.position.set(-15,24,16);sun.castShadow=true;this.scene.add(sun);
-  this.world=new THREE.Group();this.scene.add(this.world);this.floor=mat(0x3d5943);this.entityMeshes=new Map();this.remoteMeshes=new Map();this.playerModel=null;this.clock=new THREE.Clock();
+  this.world=new THREE.Group();this.scene.add(this.world);this.floor=mat(0x3d5943);this.entityMeshes=new Map();this.remoteMeshes=new Map();this.playerModel=null;this.clock=new THREE.Clock();\n  block(this.world,90,.35,28,this.floor,0,-.2,0);for(let i=-8;i<=8;i++)block(this.world,.08,.12,28,mat(0x8b7859),i*2.5,0,0);
  }
  makeEntity(e){
   if(e.t==='mon'||e.t==='chick')return monsterModel(e.k||e.t);
