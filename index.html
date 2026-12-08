@@ -8,8 +8,53 @@
 <div id="hotbar"><div class="panel slot active" data-slot="0">1 · Верстак</div><div class="panel slot" data-slot="1">2 · Печь</div><div class="panel slot" data-slot="2">3 · Сундук</div><div class="panel slot" data-slot="3">4 · Фонарь</div></div>
 <div id="help" class="panel">WASD — движение · Мышь — обзор · Shift — бег · E — использовать · B — строительство · 1–4 — предмет · ЛКМ — действие · Esc — курсор</div><div id="toast" class="panel"></div>
 <div id="menu"><section class="panel"><h1>ПОЕЗД БЕЗДНЫ<br>3D</h1><p>Вид от первого лица. Поезд — твоя передвижная база: обустраивай вагон блоками, ставь верстак, печь, сундук и фонари. Выходи на платформы за ресурсами и возвращайся домой.</p><p><b>Строительство:</b> B — включить режим, 1–4 — выбрать объект, ЛКМ — разместить на сетке, ПКМ — убрать.</p><button id="start">НАЧАТЬ ПУТЕШЕСТВИЕ</button></section></div>
+<script>
+window.addEventListener('error', event => {
+  const menu = document.querySelector('#menu section');
+  if (menu && document.getElementById('menu').style.display !== 'none') {
+    let note = document.getElementById('startup-error');
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 'startup-error';
+      note.style.color = '#ff9b9b';
+      menu.appendChild(note);
+    }
+    note.textContent = 'Ошибка запуска: ' + (event.message || 'не удалось выполнить JavaScript') + '. Обнови страницу; если ошибка повторится, пришли скриншот.';
+  }
+});
+window.addEventListener('unhandledrejection', event => {
+  const menu = document.querySelector('#menu section');
+  if (menu && document.getElementById('menu').style.display !== 'none') {
+    let note = document.getElementById('startup-error');
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 'startup-error';
+      note.style.color = '#ff9b9b';
+      menu.appendChild(note);
+    }
+    note.textContent = 'Ошибка загрузки игры: ' + String(event.reason || 'неизвестная ошибка') + '. Проверь интернет и обнови страницу.';
+  }
+});
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (cdnError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (fallbackError) {
+    const menuSection = document.querySelector('#menu section');
+    if (menuSection) {
+      const error = document.createElement('p');
+      error.style.color = '#ff9b9b';
+      error.textContent = 'Не удалось загрузить 3D-библиотеку. Проверь подключение к интернету и доступ к cdn.jsdelivr.net / unpkg.com, затем обнови страницу.';
+      menuSection.appendChild(error);
+    }
+    console.error('Three.js не загрузился с обоих CDN:', cdnError, fallbackError);
+    throw fallbackError;
+  }
+}
 const $=id=>document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color(0x090714);scene.fog=new THREE.FogExp2(0x100b20,.009);
 const camera=new THREE.PerspectiveCamera(78,innerWidth/innerHeight,.1,300),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;$('game').append(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9a8acb,0x1b1420,1.7));const sun=new THREE.DirectionalLight(0xffd5a0,2.4);sun.position.set(-15,25,10);sun.castShadow=true;scene.add(sun);
